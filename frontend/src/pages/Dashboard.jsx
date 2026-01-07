@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Building2, Users, Wallet, TrendingUp, TrendingDown, 
-  Bell, Target, ArrowRight, Calendar, Shield, Lock, Activity
+  Bell, Target, ArrowRight, Calendar, Shield, Lock, Activity,
+  AlertTriangle, Info, XCircle, ChevronRight
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { 
@@ -89,13 +90,99 @@ const Dashboard = () => {
           </h1>
           <p className="text-slate-400 mt-1">Centro de control del grupo empresarial</p>
         </div>
-        <div className="security-indicator">
-          <div className="security-dot"></div>
-          <Shield size={14} />
-          <span>CONEXIÓN SEGURA</span>
-          <Lock size={12} />
+        <div className="flex items-center gap-4">
+          {summary?.alerts?.length > 0 && (
+            <div className={`flex items-center gap-2 px-4 py-2 rounded-full border ${
+              summary.alerts.some(a => a.type === 'critical') 
+                ? 'bg-red-500/10 border-red-500/30 text-red-400' 
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+            }`}>
+              <AlertTriangle size={16} />
+              <span className="text-sm font-medium">{summary.alerts.length} Alertas</span>
+            </div>
+          )}
+          <div className="security-indicator">
+            <div className="security-dot"></div>
+            <Shield size={14} />
+            <span>CONEXIÓN SEGURA</span>
+            <Lock size={12} />
+          </div>
         </div>
       </div>
+
+      {/* ALERTS PANEL */}
+      {summary?.alerts?.length > 0 && (
+        <Card className="bg-slate-900/50 border-slate-700/50 backdrop-blur mb-8 overflow-hidden" data-testid="alerts-panel">
+          <CardHeader className="pb-2 border-b border-slate-700/50 bg-gradient-to-r from-red-500/10 to-transparent">
+            <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
+              <AlertTriangle size={20} className="text-red-400 animate-pulse" />
+              Centro de Alertas Inteligentes
+              <Badge className="ml-2 bg-red-500/20 text-red-400 border border-red-500/30">
+                {summary.alerts.filter(a => a.type === 'critical').length} Críticas
+              </Badge>
+              <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                {summary.alerts.filter(a => a.type === 'warning').length} Advertencias
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {summary.alerts.slice(0, 6).map((alert, idx) => (
+                <div 
+                  key={idx} 
+                  className={`p-4 rounded-lg border transition-all hover:scale-[1.02] cursor-pointer ${
+                    alert.type === 'critical' 
+                      ? 'bg-red-500/10 border-red-500/30 hover:border-red-500/50 hover:shadow-red-500/20 hover:shadow-lg' 
+                      : alert.type === 'warning'
+                      ? 'bg-amber-500/10 border-amber-500/30 hover:border-amber-500/50 hover:shadow-amber-500/20 hover:shadow-lg'
+                      : 'bg-blue-500/10 border-blue-500/30 hover:border-blue-500/50 hover:shadow-blue-500/20 hover:shadow-lg'
+                  }`}
+                  data-testid={`alert-${idx}`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                      alert.type === 'critical' ? 'bg-red-500/20' : alert.type === 'warning' ? 'bg-amber-500/20' : 'bg-blue-500/20'
+                    }`}>
+                      {alert.type === 'critical' ? (
+                        <XCircle className={`w-5 h-5 text-red-400`} />
+                      ) : alert.type === 'warning' ? (
+                        <AlertTriangle className={`w-5 h-5 text-amber-400`} />
+                      ) : (
+                        <Info className={`w-5 h-5 text-blue-400`} />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className={`text-sm font-semibold truncate ${
+                          alert.type === 'critical' ? 'text-red-400' : alert.type === 'warning' ? 'text-amber-400' : 'text-blue-400'
+                        }`}>
+                          {alert.title}
+                        </p>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1 line-clamp-2">{alert.message}</p>
+                      {alert.amount && (
+                        <p className={`text-sm font-bold mt-2 tabular-nums ${
+                          alert.type === 'critical' ? 'text-red-400' : 'text-amber-400'
+                        }`}>
+                          ${alert.amount.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                        </p>
+                      )}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-500 flex-shrink-0" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            {summary.alerts.length > 6 && (
+              <div className="mt-4 text-center">
+                <button className="text-sm text-emerald-400 hover:text-emerald-300 flex items-center gap-1 mx-auto">
+                  Ver todas las alertas ({summary.alerts.length}) <ArrowRight size={14} />
+                </button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Main metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
