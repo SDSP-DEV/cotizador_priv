@@ -1045,6 +1045,148 @@ async def get_dashboard_summary(current_user: dict = Depends(get_current_user)):
     # Sort by profit
     companies_ranking.sort(key=lambda x: x["profit"], reverse=True)
     
+    # ============ SMART ALERTS SYSTEM ============
+    alerts = []
+    today = datetime.now(timezone.utc)
+    
+    # Alert 1: Companies with losses
+    for company in companies:
+        comp_transactions = [t for t in transactions if t.get("company_id") == company["id"]]
+        income = sum(t["amount"] for t in comp_transactions if t["type"] == "income")
+        expenses = sum(t["amount"] for t in comp_transactions if t["type"] == "expense")
+        if expenses > income and (income > 0 or expenses > 0):
+            loss = expenses - income
+            alerts.append({
+                "type": "critical",
+                "category": "losses",
+                "icon": "trending-down",
+                "title": f"Pérdidas en {company['name']}",
+                "message": f"Esta empresa tiene pérdidas de ${loss:,.2f}. Gastos superan ingresos.",
+                "company_id": company["id"],
+                "amount": loss
+            })
+    
+    # Alert 2: Pending payroll overdue
+    pending_payrolls = await db.payroll.find(
+        {"company_id": {"$in": company_ids}, "status": "pending"},
+        {"_id": 0}
+    ).to_list(100)
+    
+    for payroll in pending_payrolls:
+        period_end = datetime.fromisoformat(payroll["period_end"].replace('Z', '+00:00'))
+        days_overdue = (today - period_end).days
+        if days_overdue > 0:
+            alerts.append({
+                "type": "critical",
+                "category": "payroll",
+                "icon": "wallet",
+                "title": f"Nómina vencida - {payroll['employee_name']}",
+                "message": f"Nómina de ${payroll['net_salary']:,.2f} vencida hace {days_overdue} días.",
+                "amount": payroll['net_salary']
+            })
+        elif days_overdue >= -3:
+            alerts.append({
+                "type": "warning",
+                "category": "payroll",
+                "icon": "wallet",
+                "title": f"Nómina próxima - {payroll['employee_name']}",
+                "message": f"Nómina de ${payroll['net_salary']:,.2f} vence en {-days_overdue} días.",
+                "amount": payroll['net_salary']
+            })
+    
+    # Alert 3: Urgent reminders (within 3 days or overdue)
+    all_reminders = await db.reminders.find(
+        {"owner_id": current_user["id"], "status": "pending"},
+        {"_id": 0}
+    ).to_list(100)
+    
+    for reminder in all_reminders:
+        due_date = datetime.fromisoformat(reminder["due_date"].replace('Z', '+00:00'))
+        days_until = (due_date - today).days
+        if days_until < 0:
+            alerts.append({
+                "type": "critical",
+                "category": "reminder",
+                "icon": "bell",
+                "title": f"Vencido: {reminder['title']}",
+                "message": f"Este recordatorio venció hace {-days_until} días.",
+                "amount": reminder.get("amount")
+            })
+        elif days_until <= 3:
+            alerts.append({
+                "type": "warning",
+                "category": "reminder",
+                "icon": "bell",
+                "title": f"Próximo: {reminder['title']}",
+                "message": f"Vence en {days_until} días." if days_until > 0 else "Vence hoy.",
+                "amount": reminder.get("amount")
+            })
+    
+    # Alert 4: Goals at risk (deadline close and low progress)
+    for goal in goals:
+        deadline = datetime.fromisoformat(goal["deadline"].replace('Z', '+00:00'))
+        days_until = (deadline - today).days
+        progress = goal["progress_percent"]
+        
+        if days_until < 0 and progress < 100:
+            alerts.append({
+                "type": "critical",
+                "category": "goal",
+                "icon": "target",
+                "title": f"Meta no alcanzada: {goal['title']}",
+                "message": f"Venció con solo {progress:.1f}% de progreso.",
+                "amount": goal["target_amount"] - goal["current_amount"]
+            })
+        elif days_until <= 30 and progress < 50:
+            alerts.append({
+                "type": "warning",
+                "category": "goal",
+                "icon": "target",
+                "title": f"Meta en riesgo: {goal['title']}",
+                "message": f"Solo {progress:.1f}% completado y faltan {days_until} días.",
+                "amount": goal["target_amount"] - goal["current_amount"]
+            })
+    
+    # Alert 5: High payroll ratio (payroll > 70% of income)
+    if total_income > 0:
+        payroll_ratio = (total_payroll / total_income) * 100
+        if payroll_ratio > 80:
+            alerts.append({
+                "type": "critical",
+                "category": "financial",
+                "icon": "alert-triangle",
+                "title": "Nómina excesiva",
+                "message": f"La nómina representa el {payroll_ratio:.1f}% de tus ingresos. Considera optimizar.",
+                "amount": total_payroll
+            })
+        elif payroll_ratio > 60:
+            alerts.append({
+                "type": "warning",
+                "category": "financial",
+                "icon": "alert-triangle",
+                "title": "Nómina alta",
+                "message": f"La nómina representa el {payroll_ratio:.1f}% de tus ingresos.",
+                "amount": total_payroll
+            })
+    
+    # Alert 6: No income registered
+    for company in companies:
+        comp_income = sum(t["amount"] for t in transactions if t.get("company_id") == company["id"] and t["type"] == "income")
+        comp_expenses = sum(t["amount"] for t in transactions if t.get("company_id") == company["id"] and t["type"] == "expense")
+        if comp_income == 0 and comp_expenses > 0:
+            alerts.append({
+                "type": "info",
+                "category": "data",
+                "icon": "info",
+                "title": f"Sin ingresos: {company['name']}",
+                "message": "Esta empresa tiene gastos pero no ha registrado ingresos.",
+                "company_id": company["id"]
+            })
+    
+    # Sort alerts by severity
+    severity_order = {"critical": 0, "warning": 1, "info": 2}
+    alerts.sort(key=lambda x: severity_order.get(x["type"], 3))
+    
     return {
         "companies_count": len(companies),
         "total_employees": total_employees,
@@ -1058,7 +1200,8 @@ async def get_dashboard_summary(current_user: dict = Depends(get_current_user)):
         "recent_transactions": recent_transactions,
         "upcoming_reminders": upcoming_reminders,
         "industry_performance": industry_data,
-        "companies_ranking": companies_ranking[:10]
+        "companies_ranking": companies_ranking[:10],
+        "alerts": alerts
     }
 
 @api_router.get("/reports/monthly")
