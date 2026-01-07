@@ -339,6 +339,183 @@ def calculate_prima_vacacional(salary_daily: float, vacation_days: int) -> float
     # Prima vacacional: 25% del salario de los días de vacaciones
     return round(salary_daily * vacation_days * 0.25, 2)
 
+# ============ MEXICAN TAX CALCULATIONS ============
+
+def calculate_isr_monthly(taxable_income: float) -> dict:
+    """
+    Calcula ISR mensual según tablas del SAT 2024
+    """
+    # Tabla de ISR mensual 2024
+    isr_table = [
+        {"lower": 0, "upper": 746.04, "fixed": 0, "rate": 0.0192},
+        {"lower": 746.05, "upper": 6332.05, "fixed": 14.32, "rate": 0.0640},
+        {"lower": 6332.06, "upper": 11128.01, "fixed": 371.83, "rate": 0.1088},
+        {"lower": 11128.02, "upper": 12935.82, "fixed": 893.63, "rate": 0.16},
+        {"lower": 12935.83, "upper": 15487.71, "fixed": 1182.88, "rate": 0.1792},
+        {"lower": 15487.72, "upper": 31236.49, "fixed": 1640.18, "rate": 0.2136},
+        {"lower": 31236.50, "upper": 49233.00, "fixed": 5004.12, "rate": 0.2352},
+        {"lower": 49233.01, "upper": 93993.90, "fixed": 9236.89, "rate": 0.30},
+        {"lower": 93993.91, "upper": 125325.20, "fixed": 22665.17, "rate": 0.32},
+        {"lower": 125325.21, "upper": 375975.61, "fixed": 32691.18, "rate": 0.34},
+        {"lower": 375975.62, "upper": float('inf'), "fixed": 117912.32, "rate": 0.35},
+    ]
+    
+    # Subsidio al empleo mensual 2024
+    subsidy_table = [
+        {"lower": 0, "upper": 1768.96, "subsidy": 407.02},
+        {"lower": 1768.97, "upper": 2653.38, "subsidy": 406.83},
+        {"lower": 2653.39, "upper": 3472.84, "subsidy": 406.62},
+        {"lower": 3472.85, "upper": 3537.87, "subsidy": 392.77},
+        {"lower": 3537.88, "upper": 4446.15, "subsidy": 382.46},
+        {"lower": 4446.16, "upper": 4717.18, "subsidy": 354.23},
+        {"lower": 4717.19, "upper": 5335.42, "subsidy": 324.87},
+        {"lower": 5335.43, "upper": 6224.67, "subsidy": 294.63},
+        {"lower": 6224.68, "upper": 7113.90, "subsidy": 253.54},
+        {"lower": 7113.91, "upper": 7382.33, "subsidy": 217.61},
+        {"lower": 7382.34, "upper": float('inf'), "subsidy": 0},
+    ]
+    
+    # Find applicable bracket
+    isr_bracket = None
+    for bracket in isr_table:
+        if bracket["lower"] <= taxable_income <= bracket["upper"]:
+            isr_bracket = bracket
+            break
+    
+    if not isr_bracket:
+        isr_bracket = isr_table[-1]
+    
+    # Calculate ISR
+    excess = taxable_income - isr_bracket["lower"]
+    isr_before_subsidy = isr_bracket["fixed"] + (excess * isr_bracket["rate"])
+    
+    # Find subsidy
+    subsidy = 0
+    for sub in subsidy_table:
+        if sub["lower"] <= taxable_income <= sub["upper"]:
+            subsidy = sub["subsidy"]
+            break
+    
+    isr_final = max(0, isr_before_subsidy - subsidy)
+    
+    return {
+        "taxable_income": round(taxable_income, 2),
+        "isr_before_subsidy": round(isr_before_subsidy, 2),
+        "subsidy": round(subsidy, 2),
+        "isr_final": round(isr_final, 2),
+        "effective_rate": round((isr_final / taxable_income) * 100, 2) if taxable_income > 0 else 0
+    }
+
+def calculate_imss_employee(salary_daily: float, days: int = 30) -> dict:
+    """
+    Calcula cuotas IMSS del trabajador 2024
+    UMA 2024: $108.57
+    """
+    uma = 108.57
+    uma_monthly = uma * 30
+    
+    # Salario base de cotización (tope: 25 UMAs)
+    sbc = min(salary_daily, uma * 25)
+    sbc_monthly = sbc * days
+    
+    # Cuotas del trabajador
+    # Enfermedad y maternidad (prestaciones en dinero): 0.25%
+    enfermedad_dinero = sbc_monthly * 0.0025
+    
+    # Invalidez y vida: 0.625%
+    invalidez_vida = sbc_monthly * 0.00625
+    
+    # Cesantía y vejez: 1.125%
+    cesantia_vejez = sbc_monthly * 0.01125
+    
+    total_imss = enfermedad_dinero + invalidez_vida + cesantia_vejez
+    
+    return {
+        "sbc_daily": round(sbc, 2),
+        "sbc_monthly": round(sbc_monthly, 2),
+        "enfermedad_dinero": round(enfermedad_dinero, 2),
+        "invalidez_vida": round(invalidez_vida, 2),
+        "cesantia_vejez": round(cesantia_vejez, 2),
+        "total_imss_employee": round(total_imss, 2)
+    }
+
+def calculate_imss_employer(salary_daily: float, days: int = 30) -> dict:
+    """
+    Calcula cuotas IMSS patronales 2024
+    """
+    uma = 108.57
+    uma_monthly = uma * 30
+    
+    sbc = min(salary_daily, uma * 25)
+    sbc_monthly = sbc * days
+    
+    # Cuota fija (sobre UMA): 20.40%
+    cuota_fija = uma_monthly * 0.2040
+    
+    # Excedente 3 UMAs: 1.10%
+    excedente_base = max(0, sbc_monthly - (uma * 3 * 30))
+    excedente = excedente_base * 0.0110
+    
+    # Prestaciones en dinero: 0.70%
+    prestaciones_dinero = sbc_monthly * 0.0070
+    
+    # Prestaciones en especie: 1.05%
+    prestaciones_especie = sbc_monthly * 0.0105
+    
+    # Invalidez y vida: 1.75%
+    invalidez_vida = sbc_monthly * 0.0175
+    
+    # Riesgo de trabajo (promedio clase II): 1.13065%
+    riesgo_trabajo = sbc_monthly * 0.0113065
+    
+    # Guarderías: 1%
+    guarderias = sbc_monthly * 0.01
+    
+    # Cesantía y vejez: 3.150%
+    cesantia_vejez = sbc_monthly * 0.0315
+    
+    # INFONAVIT: 5%
+    infonavit = sbc_monthly * 0.05
+    
+    total_patron = cuota_fija + excedente + prestaciones_dinero + prestaciones_especie + invalidez_vida + riesgo_trabajo + guarderias + cesantia_vejez + infonavit
+    
+    return {
+        "cuota_fija": round(cuota_fija, 2),
+        "excedente_3_umas": round(excedente, 2),
+        "prestaciones_dinero": round(prestaciones_dinero, 2),
+        "prestaciones_especie": round(prestaciones_especie, 2),
+        "invalidez_vida": round(invalidez_vida, 2),
+        "riesgo_trabajo": round(riesgo_trabajo, 2),
+        "guarderias": round(guarderias, 2),
+        "cesantia_vejez": round(cesantia_vejez, 2),
+        "infonavit": round(infonavit, 2),
+        "total_imss_employer": round(total_patron, 2)
+    }
+
+def calculate_full_payroll_taxes(salary_monthly: float) -> dict:
+    """
+    Calcula todos los impuestos de nómina
+    """
+    salary_daily = salary_monthly / 30
+    
+    isr = calculate_isr_monthly(salary_monthly)
+    imss_employee = calculate_imss_employee(salary_daily)
+    imss_employer = calculate_imss_employer(salary_daily)
+    
+    total_deductions = isr["isr_final"] + imss_employee["total_imss_employee"]
+    net_salary = salary_monthly - total_deductions
+    
+    return {
+        "gross_salary": round(salary_monthly, 2),
+        "salary_daily": round(salary_daily, 2),
+        "isr": isr,
+        "imss_employee": imss_employee,
+        "imss_employer": imss_employer,
+        "total_deductions": round(total_deductions, 2),
+        "net_salary": round(net_salary, 2),
+        "employer_cost": round(salary_monthly + imss_employer["total_imss_employer"], 2)
+    }
+
 # ============ AUTH ROUTES ============
 
 @api_router.post("/auth/register", response_model=dict)
