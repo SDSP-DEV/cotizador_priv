@@ -1258,6 +1258,304 @@ async def get_monthly_report(year: int, month: int, current_user: dict = Depends
         "transactions": transactions
     }
 
+# ============ EMAIL NOTIFICATION ROUTES ============
+
+class NotificationSettings(BaseModel):
+    email: EmailStr
+    send_time: str = "08:00"
+    include_alerts: bool = True
+    include_balance: bool = True
+    include_reminders: bool = True
+    include_payroll: bool = True
+
+@api_router.post("/notifications/settings")
+async def save_notification_settings(settings: NotificationSettings, current_user: dict = Depends(get_current_user)):
+    settings_doc = {
+        "user_id": current_user["id"],
+        "email": settings.email,
+        "send_time": settings.send_time,
+        "include_alerts": settings.include_alerts,
+        "include_balance": settings.include_balance,
+        "include_reminders": settings.include_reminders,
+        "include_payroll": settings.include_payroll,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.notification_settings.update_one(
+        {"user_id": current_user["id"]},
+        {"$set": settings_doc},
+        upsert=True
+    )
+    return {"message": "Configuración guardada", "settings": settings_doc}
+
+@api_router.get("/notifications/settings")
+async def get_notification_settings(current_user: dict = Depends(get_current_user)):
+    settings = await db.notification_settings.find_one({"user_id": current_user["id"]}, {"_id": 0})
+    return settings or {"email": "", "send_time": "08:00", "include_alerts": True, "include_balance": True, "include_reminders": True, "include_payroll": True}
+
+def generate_daily_report_html(summary: dict, user_name: str) -> str:
+    alerts_html = ""
+    if summary.get("alerts"):
+        alerts_html = "<h2 style='color: #ef4444; margin-top: 30px;'>🚨 Alertas Críticas</h2>"
+        for alert in summary["alerts"][:5]:
+            color = "#ef4444" if alert["type"] == "critical" else "#f59e0b" if alert["type"] == "warning" else "#3b82f6"
+            alerts_html += f"""
+            <div style='background: {color}15; border-left: 4px solid {color}; padding: 15px; margin: 10px 0; border-radius: 8px;'>
+                <strong style='color: {color};'>{alert['title']}</strong>
+                <p style='color: #64748b; margin: 5px 0 0 0; font-size: 14px;'>{alert['message']}</p>
+                {"<p style='color: " + color + "; font-weight: bold; margin: 5px 0 0 0;'>$" + f"{alert['amount']:,.2f}</p>" if alert.get('amount') else ""}
+            </div>
+            """
+    
+    companies_html = ""
+    if summary.get("companies_ranking"):
+        companies_html = "<h2 style='color: #10b981; margin-top: 30px;'>📊 Ranking de Empresas</h2><table style='width: 100%; border-collapse: collapse;'>"
+        companies_html += "<tr style='background: #0f172a;'><th style='padding: 12px; text-align: left; color: #10b981;'>Empresa</th><th style='padding: 12px; text-align: right; color: #10b981;'>Ingresos</th><th style='padding: 12px; text-align: right; color: #10b981;'>Gastos</th><th style='padding: 12px; text-align: right; color: #10b981;'>Utilidad</th></tr>"
+        for i, company in enumerate(summary["companies_ranking"][:5]):
+            bg = "#1e293b" if i % 2 == 0 else "#0f172a"
+            profit_color = "#10b981" if company["profit"] >= 0 else "#ef4444"
+            companies_html += f"""
+            <tr style='background: {bg};'>
+                <td style='padding: 12px; color: #e2e8f0;'>{company['name']}</td>
+                <td style='padding: 12px; text-align: right; color: #10b981;'>${company['income']:,.2f}</td>
+                <td style='padding: 12px; text-align: right; color: #ef4444;'>${company['expenses']:,.2f}</td>
+                <td style='padding: 12px; text-align: right; color: {profit_color}; font-weight: bold;'>${company['profit']:,.2f}</td>
+            </tr>
+            """
+        companies_html += "</table>"
+    
+    reminders_html = ""
+    if summary.get("upcoming_reminders"):
+        reminders_html = "<h2 style='color: #f59e0b; margin-top: 30px;'>📅 Recordatorios Próximos</h2>"
+        for reminder in summary["upcoming_reminders"][:3]:
+            reminders_html += f"""
+            <div style='background: #f59e0b15; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #f59e0b30;'>
+                <strong style='color: #fbbf24;'>{reminder['title']}</strong>
+                <span style='color: #64748b; font-size: 13px;'> - {reminder['due_date'][:10]}</span>
+                {"<span style='color: #fbbf24; float: right;'>$" + f"{reminder['amount']:,.2f}</span>" if reminder.get('amount') else ""}
+            </div>
+            """
+    
+    balance_color = "#10b981" if summary.get("net_balance", 0) >= 0 else "#ef4444"
+    
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style='margin: 0; padding: 0; background: #080c14; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;'>
+        <div style='max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #0d1321 0%, #0a1628 100%); padding: 40px 30px; border-radius: 16px;'>
+            
+            <!-- Header -->
+            <div style='text-align: center; margin-bottom: 30px;'>
+                <h1 style='color: #10b981; margin: 0; font-size: 28px;'>📈 Resumen Diario</h1>
+                <p style='color: #64748b; margin: 10px 0 0 0;'>Grupo Payán Torres Corzo</p>
+                <p style='color: #475569; font-size: 13px;'>{datetime.now().strftime('%d de %B, %Y - %H:%M')}</p>
+            </div>
+            
+            <!-- Greeting -->
+            <p style='color: #e2e8f0; font-size: 16px;'>Buenos días, <strong>{user_name}</strong></p>
+            
+            <!-- Main Metrics -->
+            <div style='display: flex; gap: 15px; margin: 25px 0;'>
+                <div style='flex: 1; background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155;'>
+                    <p style='color: #64748b; margin: 0; font-size: 12px; text-transform: uppercase;'>Empresas</p>
+                    <p style='color: #e2e8f0; margin: 8px 0 0 0; font-size: 28px; font-weight: bold;'>{summary.get('companies_count', 0)}</p>
+                </div>
+                <div style='flex: 1; background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155;'>
+                    <p style='color: #64748b; margin: 0; font-size: 12px; text-transform: uppercase;'>Empleados</p>
+                    <p style='color: #e2e8f0; margin: 8px 0 0 0; font-size: 28px; font-weight: bold;'>{summary.get('total_employees', 0)}</p>
+                </div>
+            </div>
+            
+            <div style='display: flex; gap: 15px; margin: 15px 0 30px 0;'>
+                <div style='flex: 1; background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155;'>
+                    <p style='color: #64748b; margin: 0; font-size: 12px; text-transform: uppercase;'>Ingresos</p>
+                    <p style='color: #10b981; margin: 8px 0 0 0; font-size: 22px; font-weight: bold;'>${summary.get('total_income', 0):,.2f}</p>
+                </div>
+                <div style='flex: 1; background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155;'>
+                    <p style='color: #64748b; margin: 0; font-size: 12px; text-transform: uppercase;'>Gastos</p>
+                    <p style='color: #ef4444; margin: 8px 0 0 0; font-size: 22px; font-weight: bold;'>${summary.get('total_expenses', 0):,.2f}</p>
+                </div>
+            </div>
+            
+            <!-- Balance -->
+            <div style='background: linear-gradient(135deg, {balance_color}20 0%, {balance_color}10 100%); padding: 25px; border-radius: 12px; border: 1px solid {balance_color}40; text-align: center; margin-bottom: 30px;'>
+                <p style='color: #64748b; margin: 0; font-size: 14px; text-transform: uppercase;'>Balance Neto</p>
+                <p style='color: {balance_color}; margin: 10px 0 0 0; font-size: 36px; font-weight: bold;'>${summary.get('net_balance', 0):,.2f}</p>
+            </div>
+            
+            {alerts_html}
+            {companies_html}
+            {reminders_html}
+            
+            <!-- Footer -->
+            <div style='margin-top: 40px; padding-top: 20px; border-top: 1px solid #334155; text-align: center;'>
+                <p style='color: #64748b; font-size: 12px; margin: 0;'>
+                    Este es un resumen automático generado por tu sistema de gestión empresarial.
+                </p>
+                <p style='color: #475569; font-size: 11px; margin: 10px 0 0 0;'>
+                    🔒 Conexión Segura | Grupo Payán Torres Corzo © 2025
+                </p>
+            </div>
+            
+        </div>
+    </body>
+    </html>
+    """
+    return html
+
+@api_router.post("/notifications/send-daily-report")
+async def send_daily_report(current_user: dict = Depends(get_current_user)):
+    """Envía el reporte diario por email"""
+    # Get user settings
+    settings = await db.notification_settings.find_one({"user_id": current_user["id"]}, {"_id": 0})
+    recipient_email = settings.get("email") if settings else NOTIFICATION_EMAIL
+    
+    if not recipient_email:
+        raise HTTPException(status_code=400, detail="No hay email configurado para notificaciones")
+    
+    # Get dashboard summary (reuse existing logic)
+    companies = await db.companies.find({"owner_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    company_ids = [c["id"] for c in companies]
+    
+    total_employees = await db.employees.count_documents({"company_id": {"$in": company_ids}, "status": "active"})
+    employees = await db.employees.find({"company_id": {"$in": company_ids}, "status": "active"}, {"_id": 0, "salary_monthly": 1}).to_list(1000)
+    total_payroll = sum(e.get("salary_monthly", 0) for e in employees)
+    
+    transactions = await db.transactions.find({"owner_id": current_user["id"]}, {"_id": 0}).to_list(10000)
+    total_income = sum(t["amount"] for t in transactions if t["type"] == "income")
+    total_expenses = sum(t["amount"] for t in transactions if t["type"] == "expense")
+    
+    # Get alerts (simplified)
+    alerts = []
+    for company in companies:
+        comp_transactions = [t for t in transactions if t.get("company_id") == company["id"]]
+        income = sum(t["amount"] for t in comp_transactions if t["type"] == "income")
+        expenses = sum(t["amount"] for t in comp_transactions if t["type"] == "expense")
+        if expenses > income and (income > 0 or expenses > 0):
+            alerts.append({
+                "type": "critical",
+                "title": f"Pérdidas en {company['name']}",
+                "message": f"Gastos superan ingresos por ${expenses - income:,.2f}",
+                "amount": expenses - income
+            })
+    
+    # Companies ranking
+    companies_ranking = []
+    for company in companies:
+        comp_transactions = [t for t in transactions if t.get("company_id") == company["id"]]
+        income = sum(t["amount"] for t in comp_transactions if t["type"] == "income")
+        expenses = sum(t["amount"] for t in comp_transactions if t["type"] == "expense")
+        companies_ranking.append({
+            "name": company["name"],
+            "income": income,
+            "expenses": expenses,
+            "profit": income - expenses
+        })
+    companies_ranking.sort(key=lambda x: x["profit"], reverse=True)
+    
+    # Get reminders
+    upcoming_reminders = await db.reminders.find(
+        {"owner_id": current_user["id"], "status": "pending"},
+        {"_id": 0}
+    ).sort("due_date", 1).to_list(5)
+    
+    summary = {
+        "companies_count": len(companies),
+        "total_employees": total_employees,
+        "total_payroll": total_payroll,
+        "total_income": total_income,
+        "total_expenses": total_expenses,
+        "net_balance": total_income - total_expenses,
+        "alerts": alerts,
+        "companies_ranking": companies_ranking,
+        "upcoming_reminders": upcoming_reminders
+    }
+    
+    # Generate HTML
+    html_content = generate_daily_report_html(summary, current_user["name"])
+    
+    # Send email
+    try:
+        params = {
+            "from": SENDER_EMAIL,
+            "to": [recipient_email],
+            "subject": f"📈 Resumen Diario - Grupo Payán Torres Corzo - {datetime.now().strftime('%d/%m/%Y')}",
+            "html": html_content
+        }
+        email_result = await asyncio.to_thread(resend.Emails.send, params)
+        
+        # Log the notification
+        log_doc = {
+            "id": str(uuid.uuid4()),
+            "user_id": current_user["id"],
+            "type": "daily_report",
+            "recipient": recipient_email,
+            "status": "sent",
+            "email_id": email_result.get("id"),
+            "sent_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.notification_logs.insert_one(log_doc)
+        
+        return {
+            "status": "success",
+            "message": f"Reporte enviado a {recipient_email}",
+            "email_id": email_result.get("id")
+        }
+    except Exception as e:
+        logger.error(f"Error sending email: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error al enviar email: {str(e)}")
+
+@api_router.get("/notifications/preview-report")
+async def preview_daily_report(current_user: dict = Depends(get_current_user)):
+    """Vista previa del reporte diario"""
+    # Reuse dashboard summary endpoint
+    companies = await db.companies.find({"owner_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    company_ids = [c["id"] for c in companies]
+    
+    total_employees = await db.employees.count_documents({"company_id": {"$in": company_ids}, "status": "active"})
+    employees = await db.employees.find({"company_id": {"$in": company_ids}, "status": "active"}, {"_id": 0, "salary_monthly": 1}).to_list(1000)
+    total_payroll = sum(e.get("salary_monthly", 0) for e in employees)
+    
+    transactions = await db.transactions.find({"owner_id": current_user["id"]}, {"_id": 0}).to_list(10000)
+    total_income = sum(t["amount"] for t in transactions if t["type"] == "income")
+    total_expenses = sum(t["amount"] for t in transactions if t["type"] == "expense")
+    
+    alerts = []
+    companies_ranking = []
+    for company in companies:
+        comp_transactions = [t for t in transactions if t.get("company_id") == company["id"]]
+        income = sum(t["amount"] for t in comp_transactions if t["type"] == "income")
+        expenses = sum(t["amount"] for t in comp_transactions if t["type"] == "expense")
+        if expenses > income and (income > 0 or expenses > 0):
+            alerts.append({
+                "type": "critical",
+                "title": f"Pérdidas en {company['name']}",
+                "message": f"Gastos superan ingresos",
+                "amount": expenses - income
+            })
+        companies_ranking.append({"name": company["name"], "income": income, "expenses": expenses, "profit": income - expenses})
+    
+    companies_ranking.sort(key=lambda x: x["profit"], reverse=True)
+    
+    upcoming_reminders = await db.reminders.find({"owner_id": current_user["id"], "status": "pending"}, {"_id": 0}).sort("due_date", 1).to_list(5)
+    
+    summary = {
+        "companies_count": len(companies),
+        "total_employees": total_employees,
+        "total_payroll": total_payroll,
+        "total_income": total_income,
+        "total_expenses": total_expenses,
+        "net_balance": total_income - total_expenses,
+        "alerts": alerts,
+        "companies_ranking": companies_ranking,
+        "upcoming_reminders": upcoming_reminders
+    }
+    
+    return {"html": generate_daily_report_html(summary, current_user["name"]), "summary": summary}
+
 # Include router
 app.include_router(api_router)
 
