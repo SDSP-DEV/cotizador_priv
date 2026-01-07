@@ -17,6 +17,7 @@ import Goals from "@/pages/Goals";
 import Reminders from "@/pages/Reminders";
 import ImportData from "@/pages/ImportData";
 import Reports from "@/pages/Reports";
+import Notifications from "@/pages/Notifications";
 
 // Components
 import Sidebar from "@/components/Sidebar";
@@ -148,6 +149,7 @@ function App() {
           <Route path="/recordatorios" element={<ProtectedRoute><AppLayout><Reminders /></AppLayout></ProtectedRoute>} />
           <Route path="/importar" element={<ProtectedRoute><AppLayout><ImportData /></AppLayout></ProtectedRoute>} />
           <Route path="/reportes" element={<ProtectedRoute><AppLayout><Reports /></AppLayout></ProtectedRoute>} />
+          <Route path="/notificaciones" element={<ProtectedRoute><AppLayout><Notifications /></AppLayout></ProtectedRoute>} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

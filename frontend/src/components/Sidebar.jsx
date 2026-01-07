@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/App";
 import { 
   LayoutDashboard, Building2, Users, Wallet, Calendar, 
-  ArrowLeftRight, Target, Bell, Upload, FileText, LogOut, X 
+  ArrowLeftRight, Target, Bell, Upload, FileText, LogOut, X, Mail 
 } from "lucide-react";
 
 const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_payantorres/artifacts/qrv0eclq_F3AEF4BE-EF50-4E7B-A7FD-942A7BCDF604.png";
@@ -27,6 +27,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     { to: "/recordatorios", icon: Bell, label: "Recordatorios" },
     { to: "/importar", icon: Upload, label: "Importar Datos" },
     { to: "/reportes", icon: FileText, label: "Reportes" },
+    { to: "/notificaciones", icon: Mail, label: "Notificaciones" },
   ];
 
   return (
@@ -93,7 +94,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         ))}
 
         <div className="sidebar-section">Herramientas</div>
-        {navItems.slice(8).map((item) => (
+        {navItems.slice(8, 11).map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
