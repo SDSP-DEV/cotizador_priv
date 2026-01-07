@@ -274,7 +274,13 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=401, detail="Token inválido")
 
 def calculate_seniority_years(hire_date_str: str) -> int:
-    hire_date = datetime.fromisoformat(hire_date_str.replace('Z', '+00:00'))
+    # Handle both date strings with and without timezone info
+    if 'T' in hire_date_str:
+        hire_date = datetime.fromisoformat(hire_date_str.replace('Z', '+00:00'))
+    else:
+        # If it's just a date string, parse it and make it timezone-aware
+        hire_date = datetime.fromisoformat(hire_date_str + 'T00:00:00+00:00')
+    
     today = datetime.now(timezone.utc)
     return (today - hire_date).days // 365
 
