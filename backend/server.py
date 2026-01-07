@@ -14,6 +14,8 @@ import jwt
 import bcrypt
 import pandas as pd
 from io import BytesIO
+import asyncio
+import resend
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
