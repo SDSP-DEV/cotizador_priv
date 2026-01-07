@@ -1,0 +1,143 @@
+{
+  "summary": {
+    "total_tests": 22,
+    "passed": 19,
+    "failed": 3,
+    "success_rate": 86.4
+  },
+  "test_results": [
+    {
+      "test": "User Registration",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.192306"
+    },
+    {
+      "test": "User Login",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.457595"
+    },
+    {
+      "test": "Get Current User",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.501386"
+    },
+    {
+      "test": "Create Company",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.553202"
+    },
+    {
+      "test": "Get Companies",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.592500"
+    },
+    {
+      "test": "Get Company Details",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.631878"
+    },
+    {
+      "test": "Update Company",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.674354"
+    },
+    {
+      "test": "Create Employee",
+      "status": "FAIL",
+      "details": "Status: 520, Response: Internal Server Error",
+      "timestamp": "2026-01-07T18:47:41.712097"
+    },
+    {
+      "test": "Payroll Management",
+      "status": "FAIL",
+      "details": "Missing company_id or employee_id",
+      "timestamp": "2026-01-07T18:47:41.712690"
+    },
+    {
+      "test": "Vacation Management",
+      "status": "FAIL",
+      "details": "Missing employee_id",
+      "timestamp": "2026-01-07T18:47:41.712700"
+    },
+    {
+      "test": "Create Income Transaction",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.761401"
+    },
+    {
+      "test": "Create Expense Transaction",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.801300"
+    },
+    {
+      "test": "Get Transactions",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.843250"
+    },
+    {
+      "test": "Create Financial Goal",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.887646"
+    },
+    {
+      "test": "Goal Progress Calculation",
+      "status": "PASS",
+      "details": "Calculated: 25.0%, Expected: 25.0%",
+      "timestamp": "2026-01-07T18:47:41.888253"
+    },
+    {
+      "test": "Get Financial Goals",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.925138"
+    },
+    {
+      "test": "Update Goal Progress",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:41.961273"
+    },
+    {
+      "test": "Create Reminder",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:42.016106"
+    },
+    {
+      "test": "Get Reminders",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:42.056613"
+    },
+    {
+      "test": "Complete Reminder",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:42.095645"
+    },
+    {
+      "test": "Get Dashboard Summary",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:42.134157"
+    },
+    {
+      "test": "Get Monthly Report",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-01-07T18:47:42.213019"
+    }
+  ],
+  "generated_at": "2026-01-07T18:47:42.213693"
+}
