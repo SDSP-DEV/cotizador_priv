@@ -986,6 +986,65 @@ async def get_dashboard_summary(current_user: dict = Depends(get_current_user)):
         {"_id": 0}
     ).sort("due_date", 1).to_list(5)
     
+    # Company performance by industry
+    industry_performance = {}
+    for company in companies:
+        industry = company.get("industry") or "Sin categoría"
+        if industry not in industry_performance:
+            industry_performance[industry] = {
+                "companies": 0,
+                "employees": 0,
+                "payroll": 0,
+                "income": 0,
+                "expenses": 0
+            }
+        industry_performance[industry]["companies"] += 1
+        
+        # Get employees for this company
+        comp_employees = await db.employees.find(
+            {"company_id": company["id"], "status": "active"}, 
+            {"_id": 0, "salary_monthly": 1}
+        ).to_list(1000)
+        industry_performance[industry]["employees"] += len(comp_employees)
+        industry_performance[industry]["payroll"] += sum(e.get("salary_monthly", 0) for e in comp_employees)
+        
+        # Get transactions for this company
+        comp_transactions = [t for t in transactions if t.get("company_id") == company["id"]]
+        industry_performance[industry]["income"] += sum(t["amount"] for t in comp_transactions if t["type"] == "income")
+        industry_performance[industry]["expenses"] += sum(t["amount"] for t in comp_transactions if t["type"] == "expense")
+    
+    # Convert to list for frontend
+    industry_data = [
+        {
+            "industry": industry,
+            "companies": data["companies"],
+            "employees": data["employees"],
+            "payroll": data["payroll"],
+            "income": data["income"],
+            "expenses": data["expenses"],
+            "profit": data["income"] - data["expenses"]
+        }
+        for industry, data in industry_performance.items()
+    ]
+    
+    # Companies ranking by profit
+    companies_ranking = []
+    for company in companies:
+        comp_transactions = [t for t in transactions if t.get("company_id") == company["id"]]
+        income = sum(t["amount"] for t in comp_transactions if t["type"] == "income")
+        expenses = sum(t["amount"] for t in comp_transactions if t["type"] == "expense")
+        companies_ranking.append({
+            "name": company["name"],
+            "industry": company.get("industry") or "Sin categoría",
+            "income": income,
+            "expenses": expenses,
+            "profit": income - expenses,
+            "growth": 0  # Would calculate from historical data
+        })
+    
+    # Sort by profit
+    companies_ranking.sort(key=lambda x: x["profit"], reverse=True)
+    
     return {
         "companies_count": len(companies),
         "total_employees": total_employees,
@@ -997,7 +1056,9 @@ async def get_dashboard_summary(current_user: dict = Depends(get_current_user)):
         "pending_payroll": pending_payroll,
         "avg_goal_progress": round(avg_goal_progress, 1),
         "recent_transactions": recent_transactions,
-        "upcoming_reminders": upcoming_reminders
+        "upcoming_reminders": upcoming_reminders,
+        "industry_performance": industry_data,
+        "companies_ranking": companies_ranking[:10]
     }
 
 @api_router.get("/reports/monthly")
