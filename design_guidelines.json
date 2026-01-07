@@ -1,0 +1,154 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "FinControl Executive",
+      "archetype": "Swiss & High-Contrast (Authority, Clarity)",
+      "tone": "Professional, Trustworthy, Efficient, 'Control Room'",
+      "primary_audience": "Mexican Business Owners (10+ Companies)"
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Manrope, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl font-bold tracking-tight lg:text-5xl",
+        "h2": "text-3xl font-semibold tracking-tight",
+        "h3": "text-2xl font-semibold tracking-tight",
+        "body": "text-base leading-relaxed",
+        "small": "text-sm font-medium text-muted-foreground",
+        "tiny": "text-xs font-medium uppercase tracking-wider text-muted-foreground"
+      }
+    },
+    "colors": {
+      "palette": {
+        "primary": "#0F172A", 
+        "primary_foreground": "#F8FAFC",
+        "secondary": "#F1F5F9",
+        "secondary_foreground": "#0F172A",
+        "accent": "#10B981", 
+        "accent_foreground": "#FFFFFF",
+        "muted": "#F8FAFC",
+        "muted_foreground": "#64748B",
+        "destructive": "#EF4444",
+        "background": "#FFFFFF",
+        "foreground": "#0F172A",
+        "border": "#E2E8F0"
+      },
+      "usage": {
+        "dashboard_bg": "bg-slate-50/50",
+        "card_bg": "bg-white",
+        "sidebar_bg": "bg-slate-900 text-slate-50",
+        "success_text": "text-emerald-600",
+        "warning_text": "text-amber-600",
+        "error_text": "text-red-600"
+      }
+    },
+    "layout": {
+      "grid_system": "Control Room Grid",
+      "spacing": {
+        "container_padding": "p-6 md:p-8 lg:p-12",
+        "card_padding": "p-6",
+        "gap": "gap-6"
+      },
+      "border_radius": {
+        "default": "rounded-lg",
+        "card": "rounded-xl",
+        "button": "rounded-md"
+      }
+    },
+    "components": {
+      "buttons": {
+        "primary": "bg-slate-900 text-white hover:bg-slate-800 shadow-sm",
+        "secondary": "bg-white text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm",
+        "ghost": "hover:bg-slate-100 text-slate-600"
+      },
+      "cards": {
+        "style": "bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-200",
+        "header": "border-b border-slate-100 p-4",
+        "content": "p-6"
+      },
+      "inputs": {
+        "style": "h-10 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      }
+    },
+    "visual_enhancers": {
+      "shadows": "shadow-sm",
+      "glassmorphism": "backdrop-blur-xl bg-white/80 border-b border-slate-200/50",
+      "gradients": "None. Use solid colors for authority.",
+      "textures": "Subtle noise on sidebar only."
+    }
+  },
+  "assets": {
+    "images": {
+      "login_background": {
+        "url": "https://images.unsplash.com/photo-1709450574205-a0cd8912a919?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBnbGFzcyUyMG9mZmljZSUyMGJ1aWxkaW5nJTIwZXh0ZXJpb3IlMjBzdW5ueXxlbnwwfHx8fDE3Njc4MDYwMTB8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Modern glass office building against blue sky",
+        "usage": "Full screen background for login/register pages with overlay"
+      },
+      "company_logos": [
+        {
+          "url": "https://images.unsplash.com/photo-1633419461186-7d40a38105ec?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHxnZW9tZXRyaWMlMjBhYnN0cmFjdCUyMHNoYXBlJTIwbWluaW1hbCUyMGxvZ298ZW58MHx8fHwxNzY3ODA2MDA5fDA&ixlib=rb-4.1.0&q=85",
+          "alt": "Blue square abstract logo",
+          "usage": "Placeholder for Company A"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1633412802994-5c058f151b66?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwyfHxnZW9tZXRyaWMlMjBhYnN0cmFjdCUyMHNoYXBlJTIwbWluaW1hbCUyMGxvZ298ZW58MHx8fHwxNzY3ODA2MDA5fDA&ixlib=rb-4.1.0&q=85",
+          "alt": "Cylindrical stacks abstract logo",
+          "usage": "Placeholder for Company B"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1729830375022-b0248100c501?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwzfHxnZW9tZXRyaWMlMjBhYnN0cmFjdCUyMHNoYXBlJTIwbWluaW1hbCUyMGxvZ298ZW58MHx8fHwxNzY3ODA2MDA5fDA&ixlib=rb-4.1.0&q=85",
+          "alt": "Black and white square logo",
+          "usage": "Placeholder for Company C"
+        }
+      ],
+      "user_avatars": [
+        {
+          "url": "https://images.unsplash.com/photo-1530281834572-02d15fa61f64?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMHByb2Zlc3Npb25hbCUyMHBvcnRyYWl0fGVufDB8fHx8MTc2NzgwNTk5OXww&ixlib=rb-4.1.0&q=85",
+          "alt": "Professional man in suit",
+          "usage": "Admin user avatar"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1581065178047-8ee15951ede6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwyfHxidXNpbmVzcyUyMHByb2Zlc3Npb25hbCUyMHBvcnRyYWl0fGVufDB8fHx8MTc2NzgwNTk5OXww&ixlib=rb-4.1.0&q=85",
+          "alt": "Professional woman in blazer",
+          "usage": "Manager user avatar"
+        }
+      ]
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px, size 16px or 20px"
+    }
+  },
+  "page_strategies": {
+    "dashboard": {
+      "layout": "Control Room Grid (Grid-cols-4)",
+      "widgets": [
+        { "name": "Total Balance", "span": "col-span-1", "type": "metric" },
+        { "name": "Cash Flow Chart", "span": "col-span-2 row-span-2", "type": "chart" },
+        { "name": "Recent Transactions", "span": "col-span-1 row-span-2", "type": "list" },
+        { "name": "Payroll Status", "span": "col-span-1", "type": "status" }
+      ]
+    },
+    "company_list": {
+      "layout": "Grid of Cards",
+      "card_style": "Minimalist, Logo prominent, Status indicator top right"
+    },
+    "payroll": {
+      "layout": "Data Table with Sticky Header",
+      "features": "Bulk actions, clear status badges (Paid/Pending)"
+    }
+  },
+  "universal_guidelines": [
+    "Use 'Manrope' for all headings to give a modern fintech feel.",
+    "Use 'Inter' for all data tables and body text for maximum legibility.",
+    "Do not use gradients for backgrounds. Use solid Slate-50 or White.",
+    "Sidebar should be dark (Slate-900) to create a strong anchor.",
+    "All financial numbers must be monospaced or tabular-nums.",
+    "Use Emerald-600 for positive values (Income) and Red-600 for negative (Expenses).",
+    "Add 'data-testid' to all interactive elements.",
+    "Ensure mobile responsiveness: Tables must scroll horizontally or stack on mobile."
+  ]
+}
