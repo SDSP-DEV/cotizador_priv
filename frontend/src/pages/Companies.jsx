@@ -96,13 +96,13 @@ const Companies = () => {
   }
 
   return (
-    <div className="p-6 lg:p-8 bg-slate-50/50 min-h-screen" data-testid="companies-page">
+    <div className="p-6 lg:p-8 min-h-screen relative" data-testid="companies-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900" style={{ fontFamily: 'Manrope, sans-serif' }}>
+          <h1 className="text-3xl font-bold text-white" style={{ fontFamily: 'Manrope, sans-serif' }}>
             Empresas
           </h1>
-          <p className="text-slate-500 mt-1">Gestiona tu grupo empresarial</p>
+          <p className="text-slate-400 mt-1">Gestiona tu grupo empresarial</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={(open) => {
           setDialogOpen(open);
@@ -112,7 +112,7 @@ const Companies = () => {
           }
         }}>
           <DialogTrigger asChild>
-            <Button className="bg-slate-900 hover:bg-slate-800" data-testid="add-company-btn">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white" data-testid="add-company-btn">
               <Plus size={18} className="mr-2" /> Nueva Empresa
             </Button>
           </DialogTrigger>
@@ -191,12 +191,12 @@ const Companies = () => {
       </div>
 
       {companies.length === 0 ? (
-        <Card className="border-slate-200">
+        <Card className="bg-slate-900/50 border-slate-700/50">
           <CardContent className="py-16 text-center">
-            <Building2 className="w-16 h-16 mx-auto text-slate-300 mb-4" />
-            <h3 className="text-lg font-semibold text-slate-700 mb-2">No tienes empresas registradas</h3>
-            <p className="text-slate-500 mb-6">Comienza agregando tu primera empresa</p>
-            <Button onClick={() => setDialogOpen(true)} className="bg-slate-900 hover:bg-slate-800">
+            <Building2 className="w-16 h-16 mx-auto text-slate-600 mb-4" />
+            <h3 className="text-lg font-semibold text-white mb-2">No tienes empresas registradas</h3>
+            <p className="text-slate-400 mb-6">Comienza agregando tu primera empresa</p>
+            <Button onClick={() => setDialogOpen(true)} className="bg-emerald-600 hover:bg-emerald-500 text-white">
               <Plus size={18} className="mr-2" /> Agregar Empresa
             </Button>
           </CardContent>
@@ -204,21 +204,21 @@ const Companies = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {companies.map((company) => (
-            <Card key={company.id} className="border-slate-200 shadow-sm hover:shadow-md transition-shadow" data-testid={`company-card-${company.id}`}>
+            <Card key={company.id} className="bg-slate-900/50 border-slate-700/50 backdrop-blur shadow-lg hover:shadow-emerald-500/10 transition-all hover:border-emerald-500/30" data-testid={`company-card-${company.id}`}>
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
                     {company.logo_url ? (
                       <img src={company.logo_url} alt={company.name} className="w-12 h-12 rounded-lg object-cover" />
                     ) : (
-                      <div className="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center">
-                        <Building2 className="w-6 h-6 text-slate-400" />
+                      <div className="w-12 h-12 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center">
+                        <Building2 className="w-6 h-6 text-slate-500" />
                       </div>
                     )}
                     <div>
-                      <h3 className="font-semibold text-slate-900">{company.name}</h3>
+                      <h3 className="font-semibold text-white">{company.name}</h3>
                       {company.industry && (
-                        <span className="text-xs text-slate-500">{company.industry}</span>
+                        <span className="text-xs text-emerald-400">{company.industry}</span>
                       )}
                     </div>
                   </div>
@@ -245,25 +245,25 @@ const Companies = () => {
                 )}
 
                 <div className="grid grid-cols-2 gap-4 mb-4">
-                  <div className="bg-slate-50 rounded-lg p-3">
-                    <div className="flex items-center gap-2 text-slate-500 mb-1">
+                  <div className="bg-slate-800/50 rounded-lg p-3 border border-slate-700/50">
+                    <div className="flex items-center gap-2 text-slate-400 mb-1">
                       <Users size={14} />
                       <span className="text-xs">Empleados</span>
                     </div>
-                    <p className="text-lg font-bold tabular-nums">{company.employee_count}</p>
+                    <p className="text-lg font-bold tabular-nums text-white">{company.employee_count}</p>
                   </div>
-                  <div className="bg-slate-50 rounded-lg p-3">
-                    <div className="flex items-center gap-2 text-slate-500 mb-1">
+                  <div className="bg-slate-800/50 rounded-lg p-3 border border-slate-700/50">
+                    <div className="flex items-center gap-2 text-slate-400 mb-1">
                       <Wallet size={14} />
                       <span className="text-xs">Nómina</span>
                     </div>
-                    <p className="text-sm font-bold tabular-nums">{formatCurrency(company.total_payroll)}</p>
+                    <p className="text-sm font-bold tabular-nums text-emerald-400">{formatCurrency(company.total_payroll)}</p>
                   </div>
                 </div>
 
                 <Link 
                   to={`/empresas/${company.id}`}
-                  className="flex items-center justify-center gap-2 w-full py-2 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors"
+                  className="flex items-center justify-center gap-2 w-full py-2 text-sm text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 rounded-lg transition-colors border border-emerald-500/20"
                   data-testid={`view-company-${company.id}`}
                 >
                   Ver detalles <ArrowRight size={16} />
