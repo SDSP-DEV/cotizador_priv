@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Shield, Lock } from "lucide-react";
 
 const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_payantorres/artifacts/qrv0eclq_F3AEF4BE-EF50-4E7B-A7FD-942A7BCDF604.png";
 
@@ -61,17 +61,29 @@ const Login = () => {
       
       <div className="relative z-10 w-full max-w-md animate-fade-in">
         <div className="text-center mb-8">
-          <img src={COMPANY_LOGO} alt="Grupo Payán Torres Corzo" className="w-32 h-32 mx-auto mb-4 object-contain" />
+          <div className="relative inline-block">
+            <img src={COMPANY_LOGO} alt="Grupo Payán Torres Corzo" className="w-32 h-32 mx-auto mb-4 object-contain" />
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-500/50">
+              <Lock className="w-4 h-4 text-emerald-400" />
+            </div>
+          </div>
           <h1 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Manrope, sans-serif' }}>
             Grupo Payán Torres Corzo
           </h1>
-          <p className="text-slate-300">Sistema de Gestión Empresarial</p>
+          <p className="text-emerald-400/80 text-sm font-mono">SISTEMA SEGURO DE GESTIÓN</p>
+          <div className="flex items-center justify-center gap-2 mt-3">
+            <div className="security-indicator">
+              <div className="security-dot"></div>
+              <Shield size={12} />
+              <span>ENCRIPTADO</span>
+            </div>
+          </div>
         </div>
 
-        <Card className="border-0 shadow-2xl">
+        <Card className="border-0 shadow-2xl bg-slate-900/90 backdrop-blur-xl border border-emerald-500/20">
           <CardHeader className="pb-4">
-            <CardTitle className="text-xl">Accede a tu cuenta</CardTitle>
-            <CardDescription>Gestiona tu grupo empresarial de forma fácil</CardDescription>
+            <CardTitle className="text-xl text-white">Accede a tu cuenta</CardTitle>
+            <CardDescription className="text-slate-400">Sistema protegido con encriptación avanzada</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full">
@@ -115,8 +127,8 @@ const Login = () => {
                       </button>
                     </div>
                   </div>
-                  <Button type="submit" className="w-full bg-slate-900 hover:bg-slate-800" disabled={isLoading} data-testid="login-submit">
-                    {isLoading ? "Ingresando..." : "Ingresar"}
+                  <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-500 text-white" disabled={isLoading} data-testid="login-submit">
+                    {isLoading ? "Verificando..." : "Acceso Seguro"}
                   </Button>
                 </form>
               </TabsContent>
@@ -171,8 +183,8 @@ const Login = () => {
                       data-testid="register-confirm"
                     />
                   </div>
-                  <Button type="submit" className="w-full bg-slate-900 hover:bg-slate-800" disabled={isLoading} data-testid="register-submit">
-                    {isLoading ? "Creando cuenta..." : "Crear Cuenta"}
+                  <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-500 text-white" disabled={isLoading} data-testid="register-submit">
+                    {isLoading ? "Creando cuenta segura..." : "Crear Cuenta Segura"}
                   </Button>
                 </form>
               </TabsContent>
