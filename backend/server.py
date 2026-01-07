@@ -1101,51 +1101,67 @@ async def get_dashboard_summary(current_user: dict = Depends(get_current_user)):
     ).to_list(100)
     
     for reminder in all_reminders:
-        due_date = datetime.fromisoformat(reminder["due_date"].replace('Z', '+00:00'))
-        days_until = (due_date - today).days
-        if days_until < 0:
-            alerts.append({
-                "type": "critical",
-                "category": "reminder",
-                "icon": "bell",
-                "title": f"Vencido: {reminder['title']}",
-                "message": f"Este recordatorio venció hace {-days_until} días.",
-                "amount": reminder.get("amount")
-            })
-        elif days_until <= 3:
-            alerts.append({
-                "type": "warning",
-                "category": "reminder",
-                "icon": "bell",
-                "title": f"Próximo: {reminder['title']}",
-                "message": f"Vence en {days_until} días." if days_until > 0 else "Vence hoy.",
-                "amount": reminder.get("amount")
-            })
+        try:
+            due_date_str = reminder["due_date"]
+            if 'T' not in due_date_str:
+                due_date_str = due_date_str + "T00:00:00+00:00"
+            due_date = datetime.fromisoformat(due_date_str.replace('Z', '+00:00'))
+            if due_date.tzinfo is None:
+                due_date = due_date.replace(tzinfo=timezone.utc)
+            days_until = (due_date - today).days
+            if days_until < 0:
+                alerts.append({
+                    "type": "critical",
+                    "category": "reminder",
+                    "icon": "bell",
+                    "title": f"Vencido: {reminder['title']}",
+                    "message": f"Este recordatorio venció hace {-days_until} días.",
+                    "amount": reminder.get("amount")
+                })
+            elif days_until <= 3:
+                alerts.append({
+                    "type": "warning",
+                    "category": "reminder",
+                    "icon": "bell",
+                    "title": f"Próximo: {reminder['title']}",
+                    "message": f"Vence en {days_until} días." if days_until > 0 else "Vence hoy.",
+                    "amount": reminder.get("amount")
+                })
+        except Exception as e:
+            pass  # Skip invalid dates
     
     # Alert 4: Goals at risk (deadline close and low progress)
     for goal in goals:
-        deadline = datetime.fromisoformat(goal["deadline"].replace('Z', '+00:00'))
-        days_until = (deadline - today).days
-        progress = goal["progress_percent"]
-        
-        if days_until < 0 and progress < 100:
-            alerts.append({
-                "type": "critical",
-                "category": "goal",
-                "icon": "target",
-                "title": f"Meta no alcanzada: {goal['title']}",
-                "message": f"Venció con solo {progress:.1f}% de progreso.",
-                "amount": goal["target_amount"] - goal["current_amount"]
-            })
-        elif days_until <= 30 and progress < 50:
-            alerts.append({
-                "type": "warning",
-                "category": "goal",
-                "icon": "target",
-                "title": f"Meta en riesgo: {goal['title']}",
-                "message": f"Solo {progress:.1f}% completado y faltan {days_until} días.",
-                "amount": goal["target_amount"] - goal["current_amount"]
-            })
+        try:
+            deadline_str = goal["deadline"]
+            if 'T' not in deadline_str:
+                deadline_str = deadline_str + "T00:00:00+00:00"
+            deadline = datetime.fromisoformat(deadline_str.replace('Z', '+00:00'))
+            if deadline.tzinfo is None:
+                deadline = deadline.replace(tzinfo=timezone.utc)
+            days_until = (deadline - today).days
+            progress = goal["progress_percent"]
+            
+            if days_until < 0 and progress < 100:
+                alerts.append({
+                    "type": "critical",
+                    "category": "goal",
+                    "icon": "target",
+                    "title": f"Meta no alcanzada: {goal['title']}",
+                    "message": f"Venció con solo {progress:.1f}% de progreso.",
+                    "amount": goal["target_amount"] - goal["current_amount"]
+                })
+            elif days_until <= 30 and progress < 50:
+                alerts.append({
+                    "type": "warning",
+                    "category": "goal",
+                    "icon": "target",
+                    "title": f"Meta en riesgo: {goal['title']}",
+                    "message": f"Solo {progress:.1f}% completado y faltan {days_until} días.",
+                    "amount": goal["target_amount"] - goal["current_amount"]
+                })
+        except Exception as e:
+            pass  # Skip invalid dates
     
     # Alert 5: High payroll ratio (payroll > 70% of income)
     if total_income > 0:
