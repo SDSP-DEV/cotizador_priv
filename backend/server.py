@@ -30,6 +30,11 @@ JWT_SECRET = os.environ.get('JWT_SECRET', 'fincontrol-secret-key-2024')
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 
+# Resend Email Configuration
+resend.api_key = os.environ.get('RESEND_API_KEY', '')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', '')
+
 app = FastAPI(title="FinControl Executive API")
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
