@@ -311,7 +311,13 @@ def calculate_vacation_days(seniority_years: int) -> int:
 
 def calculate_aguinaldo(salary_daily: float, hire_date_str: str) -> float:
     # Aguinaldo: mínimo 15 días de salario (proporcional si no completó el año)
-    hire_date = datetime.fromisoformat(hire_date_str.replace('Z', '+00:00'))
+    # Handle both date strings with and without timezone info
+    if 'T' in hire_date_str:
+        hire_date = datetime.fromisoformat(hire_date_str.replace('Z', '+00:00'))
+    else:
+        # If it's just a date string, parse it and make it timezone-aware
+        hire_date = datetime.fromisoformat(hire_date_str + 'T00:00:00+00:00')
+    
     today = datetime.now(timezone.utc)
     year_start = datetime(today.year, 1, 1, tzinfo=timezone.utc)
     
