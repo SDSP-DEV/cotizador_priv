@@ -126,20 +126,20 @@ const Employees = () => {
   }
 
   return (
-    <div className="p-6 lg:p-8 bg-slate-50/50 min-h-screen" data-testid="employees-page">
+    <div className="p-6 lg:p-8 min-h-screen relative" data-testid="employees-page">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900" style={{ fontFamily: 'Manrope, sans-serif' }}>
+          <h1 className="text-3xl font-bold text-white" style={{ fontFamily: 'Manrope, sans-serif' }}>
             Empleados
           </h1>
-          <p className="text-slate-500 mt-1">Gestiona el personal de tus empresas</p>
+          <p className="text-slate-400 mt-1">Gestiona el personal de tus empresas</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={(open) => {
           setDialogOpen(open);
           if (!open) { setEditingEmployee(null); resetForm(); }
         }}>
           <DialogTrigger asChild>
-            <Button className="bg-slate-900 hover:bg-slate-800" data-testid="add-employee-btn">
+            <Button className="bg-emerald-600 hover:bg-emerald-500 text-white" data-testid="add-employee-btn">
               <Plus size={18} className="mr-2" /> Nuevo Empleado
             </Button>
           </DialogTrigger>
@@ -212,7 +212,7 @@ const Employees = () => {
       </div>
 
       {/* Filters */}
-      <Card className="border-slate-200 shadow-sm mb-6">
+      <Card className="bg-slate-900/50 border-slate-700/50 backdrop-blur mb-6">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
@@ -240,43 +240,43 @@ const Employees = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <Card className="border-slate-200 shadow-sm">
+        <Card className="bg-slate-900/50 border-slate-700/50 backdrop-blur">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center">
-              <Users className="w-6 h-6 text-purple-600" />
+            <div className="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center">
+              <Users className="w-6 h-6 text-purple-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold tabular-nums">{filteredEmployees.length}</p>
-              <p className="text-sm text-slate-500">Empleados</p>
+              <p className="text-2xl font-bold tabular-nums text-white">{filteredEmployees.length}</p>
+              <p className="text-sm text-slate-400">Empleados</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200 shadow-sm">
+        <Card className="bg-slate-900/50 border-slate-700/50 backdrop-blur">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-lg bg-amber-100 flex items-center justify-center">
-              <Wallet className="w-6 h-6 text-amber-600" />
+            <div className="w-12 h-12 rounded-lg bg-amber-500/20 flex items-center justify-center">
+              <Wallet className="w-6 h-6 text-amber-400" />
             </div>
             <div>
-              <p className="text-xl font-bold tabular-nums">{formatCurrency(filteredEmployees.reduce((s, e) => s + e.salary_monthly, 0))}</p>
-              <p className="text-sm text-slate-500">Nómina Total</p>
+              <p className="text-xl font-bold tabular-nums text-amber-400">{formatCurrency(filteredEmployees.reduce((s, e) => s + e.salary_monthly, 0))}</p>
+              <p className="text-sm text-slate-400">Nómina Total</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200 shadow-sm">
+        <Card className="bg-slate-900/50 border-slate-700/50 backdrop-blur">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-lg bg-emerald-100 flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-emerald-600" />
+            <div className="w-12 h-12 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+              <Calendar className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <p className="text-xl font-bold tabular-nums">{formatCurrency(filteredEmployees.reduce((s, e) => s + (e.aguinaldo_amount || 0), 0))}</p>
-              <p className="text-sm text-slate-500">Aguinaldos</p>
+              <p className="text-xl font-bold tabular-nums text-emerald-400">{formatCurrency(filteredEmployees.reduce((s, e) => s + (e.aguinaldo_amount || 0), 0))}</p>
+              <p className="text-sm text-slate-400">Aguinaldos</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Table */}
-      <Card className="border-slate-200 shadow-sm">
+      <Card className="bg-slate-900/50 border-slate-700/50 backdrop-blur">
         <CardContent className="p-0">
           {filteredEmployees.length > 0 ? (
             <div className="overflow-x-auto">
@@ -339,10 +339,10 @@ const Employees = () => {
             </div>
           ) : (
             <div className="text-center py-16">
-              <Users className="w-16 h-16 mx-auto text-slate-300 mb-4" />
-              <h3 className="text-lg font-semibold text-slate-700 mb-2">No hay empleados</h3>
-              <p className="text-slate-500 mb-6">Agrega tu primer empleado</p>
-              <Button onClick={() => setDialogOpen(true)} className="bg-slate-900 hover:bg-slate-800">
+              <Users className="w-16 h-16 mx-auto text-slate-600 mb-4" />
+              <h3 className="text-lg font-semibold text-white mb-2">No hay empleados</h3>
+              <p className="text-slate-400 mb-6">Agrega tu primer empleado</p>
+              <Button onClick={() => setDialogOpen(true)} className="bg-emerald-600 hover:bg-emerald-500 text-white">
                 <Plus size={18} className="mr-2" /> Agregar Empleado
               </Button>
             </div>
