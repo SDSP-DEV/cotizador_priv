@@ -1,0 +1,21 @@
+{
+  "short_name": "Payán Torres",
+  "name": "Grupo Payán Torres Corzo - Sistema de Gestión",
+  "icons": [
+    {
+      "src": "https://customer-assets.emergentagent.com/job_payantorres/artifacts/qrv0eclq_F3AEF4BE-EF50-4E7B-A7FD-942A7BCDF604.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://customer-assets.emergentagent.com/job_payantorres/artifacts/qrv0eclq_F3AEF4BE-EF50-4E7B-A7FD-942A7BCDF604.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0f172a",
+  "background_color": "#f8fafc",
+  "description": "Sistema de gestión financiera y de personal para el Grupo Payán Torres Corzo"
+}
