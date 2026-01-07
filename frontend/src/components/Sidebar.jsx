@@ -5,6 +5,8 @@ import {
   ArrowLeftRight, Target, Bell, Upload, FileText, LogOut, X 
 } from "lucide-react";
 
+const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_payantorres/artifacts/qrv0eclq_F3AEF4BE-EF50-4E7B-A7FD-942A7BCDF604.png";
+
 const Sidebar = ({ isOpen, onClose }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -31,12 +33,10 @@ const Sidebar = ({ isOpen, onClose }) => {
     <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`} data-testid="sidebar">
       <div className="sidebar-logo flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-500 flex items-center justify-center">
-            <span className="text-white font-bold text-lg">FC</span>
-          </div>
+          <img src={COMPANY_LOGO} alt="Grupo Payán Torres Corzo" className="w-12 h-12 object-contain" />
           <div>
-            <h1 className="font-bold text-lg leading-tight">FinControl</h1>
-            <span className="text-xs text-slate-400">Grupo Empresarial</span>
+            <h1 className="font-bold text-sm leading-tight">Payán Torres</h1>
+            <span className="text-xs text-slate-400">Corzo</span>
           </div>
         </div>
         <button 

@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+
+const COMPANY_LOGO = "https://customer-assets.emergentagent.com/job_payantorres/artifacts/qrv0eclq_F3AEF4BE-EF50-4E7B-A7FD-942A7BCDF604.png";
 
 const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -59,11 +61,9 @@ const Login = () => {
       
       <div className="relative z-10 w-full max-w-md animate-fade-in">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-emerald-500 mb-4">
-            <Building2 className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2" style={{ fontFamily: 'Manrope, sans-serif' }}>
-            FinControl Executive
+          <img src={COMPANY_LOGO} alt="Grupo Payán Torres Corzo" className="w-32 h-32 mx-auto mb-4 object-contain" />
+          <h1 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Manrope, sans-serif' }}>
+            Grupo Payán Torres Corzo
           </h1>
           <p className="text-slate-300">Sistema de Gestión Empresarial</p>
         </div>
